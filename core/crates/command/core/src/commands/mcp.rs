@@ -76,7 +76,7 @@ fn list_mcp_servers(context: HostManager, output: &mut CoreCommandOutput) -> Res
     output.push_stdout_line(format!("MCP servers: {}", servers.len()));
     for (serverId, serverConfig) in servers {
         let runtime = MCPBridge::getInstance(&context).getServiceInfo(&serverId).unwrap_or_default();
-        let enabled = server.isServerEnabled(&serverId);
+        let enabled = !serverConfig.disabled;
         let name = metadata.get(&serverId).map(|item| item.name.clone());
         let toolCount = status
             .get(&serverId)

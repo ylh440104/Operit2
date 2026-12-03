@@ -1,0 +1,30 @@
+name: Verify upstream audit
+
+on:
+  push:
+    branches: ['audit/**']
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      RUSTFLAGS: -Awarnings
+      CARGO_BUILD_JOBS: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.95.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core -> target
+      - name: Prepare bundled model catalog
+        run: python3 tools/build_scripts/models_dev_bundle.py
+      - name: Check touched crates
+        run: cargo check --locked --manifest-path core/Cargo.toml -p operit-tools -p operit-command-core --all-targets
+      - name: MCP runtime tests
+        run: cargo test --locked --manifest-path core/Cargo.toml -p operit-tools --lib mcp_runtime
